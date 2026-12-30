@@ -2431,9 +2431,10 @@ let tab='w',kin='S',mad=0,ultG=0,holG=0,topG=0,hidG=0,funG=0,makG=0,banG=0,found
   KIN={S:'검',P:'창과 낫',B:'도끼와 망치',M:'지팡이',X:'신기한 무기'},KINS='BBSSPMXPBSPMXMSBXBBSPPMMSXPXXBXSMXS',RARE=36; // RARE: 이 번호부터 초희귀
 const TABWT={w:0,p:1,x:2,h:3,g:4,c:5,l:6,f:7,o:8,m:9,t:10,v:11,q:12,u:13,i:14,z:15,j:16,yy:17,pk:18,fp:19,gr:20,fw:21,wg:22,um:23,mn:24};
 // 특별한 무기는 아주 비싸다: WEAPON의 g에 묶음마다 다른 수를 곱한다. 보통 무기는 30×단계×단계 (처음 것은 살 수 있어야 한다)
-WEAPON.forEach((o,j)=>{const n=j-LEG+1;if(n<1)o.g=30*j*j;else if(n>=MAKE)o.g*=n>=BANG?1e9:1e8;else if(n<FUN)o.g=Math.round(o.g*(n>=HID?1000000:n>=TOP?100000:n>=HOLY?20000:n>=ULT?12000:n>=CRAZY?4000:n>=SECRET?1600:n>=RARE?500:100)/1000)*1000});
-for(const T of TYPE)if(T.g)T.g=20; // 새 종류의 첫 무기
-for(const o of BOW)o.g*=10;
+/* 무기 값: 모두 10골드 이하. 센 무기일수록 1골드씩 비싸다 */
+WEAPON.forEach((o,j)=>{const n=j-LEG+1;o.g=n<1?Math.ceil(j/4):n>=BANG?10:n>=MAKE?9:n>=FUN?1:n>=HID?8:n>=TOP?7:n>=HOLY?6:n>=ULT?5:n>=CRAZY?4:n>=SECRET?3:n>=RARE?2:1});
+for(const T of TYPE)if(T.g)T.g=1; // 새 종류의 첫 무기
+BOW.forEach((o,j)=>o.g=j);
 const brief=g=>won(g<1e5?g:g-g%1e4); // 좁은 곳에서는 만 아래를 줄인다
 const won=g=>g>=1e8?Math.floor(g/1e8)+'억'+(g%1e8?' '+won(g%1e8):''):g<10000?''+g:Math.floor(g/10000)+'만'+(g%10000?' '+g%10000:''); // 15000 -> 1만 5000
 function shopArrows(){return PACK.map((o,j)=>{const full=S[STOCK[o.el]]+o.k>MAXA;return`<div class="w"><canvas data-w="${j}" width="184" height="124"></canvas><div>${ELEM[o.el].n}화살 ${o.k}발<br>지금 ${S[STOCK[o.el]]}발 있어요</div><button data-p="${j}" ${!full&&S.gold>=o.g?'':'disabled'}>${full?'가득 참':o.g+'골드'}</button></div>`.replace('얼음화살','얼음 화살')}).join('')}
